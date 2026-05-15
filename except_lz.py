@@ -1,46 +1,74 @@
 import pandas as pd
 from pandas.errors import EmptyDataError
 
-#чтение и файла и обработка ошибки в том случае, если файл не найден
-while True:
-    try:
-        link = str(input(f'Введите ссылку на файл: \n'))
-        file = pd.read_csv(link)
 
-    except FileNotFoundError:
-        print('Файл не найден')
+class bank:
 
-    except PermissionError:
-        print('Нет доступа к файлу')
+    def __init__(self, name):
+        self.name = name
 
-    except EmptyDataError:
-        print('Файл пустой')
-    else:
-        break
+        #пробуем прочитать файл
+        try:
+            file = pd.read_csv(self.name, encoding='UTF-8-sig')
 
+        #если у нас нет этого файла
+        except FileNotFoundError:   
 
-while True:
-    try:
-        a = int(input('Хотите проверить наличие столбцов? (1-да,  0-нет): '))
-        if a == 0:
-            break
-        elif a == 1:
-            column = str(input('Какой столбец вы хотите изучить: '))
-            try:
-                column1 = file[column]
-            except KeyError:
-                print('Столбец не существует')
-            else:
-                a = int(print('Столбец существует, хотите продолжить? (1-да, 0-нет)'))
-                if a == 0:
-                    break
-                elif a == 1:
-                    pass
-                else:
-                    ValueError
+            print(f"Файл '{self.name}' не найден")    
+                
+        #если у нас нет к нему доступа
+        except PermissionError:
+
+            print('Нет доступа в файл')
+
+        #если файл пустой
+        except EmptyDataError:
+            print('Файл пустой')
+
+        #сохраняем наш метод
+        #если бы не использовали 'else', то вылетел бы UnBoundLocal
+        else: 
+            self.file = file
+
+    #функция для поиска столбцов
+    def column(self):
+
+        try:
+            column = str(input('Введите название изучаемого столбца: '))
+            self.file[column]
+
+        #может быть только одна ошибка: если колонка не найдена
+        except KeyError:
+            print('Столбец не найден')
+
+        #если у нас есть столбец
         else:
-            raise ValueError
-    except ValueError:
-        print('Введено неверное значение')
+            print('Столбец существует')
+
+    #функция, которая сверяет столбцыс теми, которые должны быть
+    def column_file(self, self1: 'bank'):
+
+        #создаём листы с названиями столбцами
+        list1 = self.file.columns.tolist()
+        list2 = self1.file.columns.tolist()
+
+        #сравниваем
+        if list1 == list2:
+            print('Столбцы совпадают')
+        else:
+            print(f'Названия столбцов не совпадают, ожидалось: {list1}, а в файле: {list2}')
 
 
+    #сравниваем типы данных в 2 файлах
+    #второй файл - пример того, что должно быть
+    def cell(self, self1: 'bank'):
+
+        #смотрим по столбцам типы данных
+        list1 = self.file.iloc[1].apply(type).tolist()
+        list2 = self1.file.iloc[1].apply(type).tolist()
+
+        #сравниваем
+        if list1 == list2:
+            print('Типы данных такие же, как и ожидалось')
+        else:
+            print(f'Типы данных не совпадают, ожидалось: {list1}, а в файле: {list2}')
